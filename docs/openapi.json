@@ -1,0 +1,990 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Die Aschbachers",
+    "version": "1.0.0",
+    "description": "Lokale Familienwebsite. Nach der Anmeldung verwendet der Browser ein HttpOnly-Cookie. Gruppen, Dateifelder und Sessions sind in der README erklärt. Schreibende Anfragen benötigen X-Aschbachers: 1."
+  },
+  "paths": {
+    "/api/session": {
+      "get": {
+        "summary": "Sitzung abfragen",
+        "operationId": "status_api_session_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Familienzugang freischalten",
+        "operationId": "login_api_session_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Login"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Zugriff verweigert oder falscher Zugangswert"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Aschbachers",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "required": true
+          }
+        ]
+      },
+      "delete": {
+        "summary": "Sitzung beenden",
+        "operationId": "logout_api_session_delete",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "403": {
+            "description": "Zugriff verweigert oder falscher Zugangswert"
+          }
+        },
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Aschbachers",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "required": true
+          }
+        ]
+      }
+    },
+    "/api/session/admin": {
+      "post": {
+        "summary": "Admin-Freigabe aktivieren",
+        "operationId": "unlock_api_session_admin_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Unlock"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          },
+          "403": {
+            "description": "Zugriff verweigert oder falscher Zugangswert"
+          }
+        },
+        "security": [
+          {
+            "familie": []
+          },
+          {
+            "demo": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Aschbachers",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "required": true
+          }
+        ]
+      },
+      "delete": {
+        "summary": "Admin-Freigabe beenden",
+        "operationId": "lock_api_session_admin_delete",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          },
+          "403": {
+            "description": "Zugriff verweigert oder falscher Zugangswert"
+          }
+        },
+        "security": [
+          {
+            "familie": []
+          },
+          {
+            "demo": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Aschbachers",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "required": true
+          }
+        ]
+      }
+    },
+    "/api/members": {
+      "get": {
+        "summary": "Stammbaum laden",
+        "operationId": "all_members_api_members_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          }
+        },
+        "security": [
+          {
+            "familie": []
+          },
+          {
+            "demo": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Mitglied anlegen",
+        "operationId": "create_api_members_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_create_api_members_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          },
+          "403": {
+            "description": "Zugriff verweigert oder falscher Zugangswert"
+          }
+        },
+        "security": [
+          {
+            "familie": []
+          },
+          {
+            "demo": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Aschbachers",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "required": true
+          }
+        ],
+        "description": "Das Feld data enthält JSON mit name, birthdate (JJJJ-MM-TT), parents und children (Listen von IDs). Bei PUT gehört updated_at aus dem zuletzt geholten Profil dazu. Feld photo ist optional."
+      }
+    },
+    "/api/members/{ident}": {
+      "get": {
+        "summary": "Profil abrufen",
+        "operationId": "member_api_members__ident__get",
+        "parameters": [
+          {
+            "name": "ident",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Ident"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          }
+        },
+        "security": [
+          {
+            "familie": []
+          },
+          {
+            "demo": []
+          }
+        ]
+      },
+      "put": {
+        "summary": "Profil und Beziehungen ändern",
+        "operationId": "update_api_members__ident__put",
+        "parameters": [
+          {
+            "name": "ident",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Ident"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Aschbachers",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "required": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_update_api_members__ident__put"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          },
+          "403": {
+            "description": "Zugriff verweigert oder falscher Zugangswert"
+          }
+        },
+        "security": [
+          {
+            "familie": []
+          },
+          {
+            "demo": []
+          }
+        ],
+        "description": "Das Feld data enthält JSON mit name, birthdate (JJJJ-MM-TT), parents und children (Listen von IDs). Bei PUT gehört updated_at aus dem zuletzt geholten Profil dazu. Feld photo ist optional."
+      },
+      "delete": {
+        "summary": "Mitglied als Admin löschen",
+        "operationId": "delete_api_members__ident__delete",
+        "parameters": [
+          {
+            "name": "ident",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Ident"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Aschbachers",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          },
+          "403": {
+            "description": "Zugriff verweigert oder falscher Zugangswert"
+          }
+        },
+        "security": [
+          {
+            "familie": []
+          },
+          {
+            "demo": []
+          }
+        ]
+      }
+    },
+    "/api/members/{ident}/photo": {
+      "get": {
+        "summary": "Profilfoto öffnen",
+        "operationId": "photo_api_members__ident__photo_get",
+        "parameters": [
+          {
+            "name": "ident",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Ident"
+            }
+          },
+          {
+            "name": "small",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Small"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Geschützte Datei, mit small=true eine kleine Vorschau",
+            "content": {
+              "image/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          }
+        },
+        "security": [
+          {
+            "familie": []
+          },
+          {
+            "demo": []
+          }
+        ]
+      }
+    },
+    "/api/albums": {
+      "get": {
+        "summary": "Fotoalben auflisten",
+        "operationId": "albums_api_albums_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          }
+        },
+        "security": [
+          {
+            "familie": []
+          },
+          {
+            "demo": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "Album anlegen",
+        "operationId": "create_api_albums_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Album"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          },
+          "403": {
+            "description": "Zugriff verweigert oder falscher Zugangswert"
+          }
+        },
+        "security": [
+          {
+            "familie": []
+          },
+          {
+            "demo": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Aschbachers",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "required": true
+          }
+        ]
+      }
+    },
+    "/api/albums/{ident}": {
+      "get": {
+        "summary": "Album öffnen",
+        "operationId": "read_api_albums__ident__get",
+        "parameters": [
+          {
+            "name": "ident",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Ident"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          }
+        },
+        "security": [
+          {
+            "familie": []
+          },
+          {
+            "demo": []
+          }
+        ]
+      }
+    },
+    "/api/albums/{ident}/media": {
+      "post": {
+        "summary": "Medium hinzufügen",
+        "operationId": "add_api_albums__ident__media_post",
+        "parameters": [
+          {
+            "name": "ident",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Ident"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Aschbachers",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "required": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_add_api_albums__ident__media_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          },
+          "403": {
+            "description": "Zugriff verweigert oder falscher Zugangswert"
+          }
+        },
+        "security": [
+          {
+            "familie": []
+          },
+          {
+            "demo": []
+          }
+        ]
+      }
+    },
+    "/api/media/{ident}": {
+      "get": {
+        "summary": "Medium öffnen",
+        "operationId": "media_api_media__ident__get",
+        "parameters": [
+          {
+            "name": "ident",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Ident"
+            }
+          },
+          {
+            "name": "small",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Small"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Geschützte Datei, mit small=true eine kleine Vorschau",
+            "content": {
+              "image/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "video/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Anmeldung erforderlich"
+          }
+        },
+        "security": [
+          {
+            "familie": []
+          },
+          {
+            "demo": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Album": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "title": "Album"
+      },
+      "Body_add_api_albums__ident__media_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_add_api_albums__ident__media_post"
+      },
+      "Body_create_api_members_post": {
+        "properties": {
+          "data": {
+            "type": "string",
+            "title": "Data"
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "contentMediaType": "application/octet-stream"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "Body_create_api_members_post"
+      },
+      "Body_update_api_members__ident__put": {
+        "properties": {
+          "data": {
+            "type": "string",
+            "title": "Data"
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "type": "string",
+                "contentMediaType": "application/octet-stream"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "title": "Body_update_api_members__ident__put"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Login": {
+        "properties": {
+          "answer": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Answer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "answer"
+        ],
+        "title": "Login"
+      },
+      "Unlock": {
+        "properties": {
+          "password": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "password"
+        ],
+        "title": "Unlock"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "familie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "asch_familie"
+      },
+      "demo": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "asch_demo"
+      }
+    }
+  }
+}
