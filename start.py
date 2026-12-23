@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 ENV = ROOT / ".venv"
 PYTHON = ENV / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
-REQUIREMENTS = ROOT / "backend" / "requirements.txt"
+REQUIREMENTS = ROOT / "requirements.txt"
 
 
 def configure(admin):

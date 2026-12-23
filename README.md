@@ -10,6 +10,7 @@ Vue 3 zeichnet im Browser die Seiten. FastAPI nimmt Anfragen in Python an, prüf
 | Ort | Inhalt |
 | --- | --- |
 | `start.py` | Lokaler Start, Installation, Einrichtung der beiden Zugänge |
+| `requirements.txt` | Python-Abhängigkeiten für lokale Installation und Railpack |
 | `backend/app.py` | FastAPI, Zugriffskontrolle vor dem Einlesen der Uploads, Auslieferung von `dist` |
 | `backend/config.py`, `backend/defaults.env` | Einstellungen und vorbereitete Prüfwerte der Familienantworten |
 | `backend/auth.py`, `backend/credentials.py` | Sitzungen, Admin-Freigabe, Anmeldeversuche und Passwortprüfung |
@@ -89,9 +90,13 @@ Für eine manuelle Python-Einrichtung ist auch dieser Weg im Projektordner mögl
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install -r backend/requirements.txt
+.venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
 ```
+
+## Bereitstellung auf Railway
+
+Railway erkennt die Python-Abhängigkeiten in `requirements.txt`. `railway.json` startet FastAPI mit Uvicorns `backend.app:app` auf dem von Railway vorgegebenen Port. Für dauerhafte Daten ein Railway-Volume unter `/app/data` einhängen; dort liegen standardmäßig SQLite-Datenbank und Medien. In Railway `COOKIE_SECURE=true` setzen und vor der Veröffentlichung eigene Familienzugänge einrichten.
 
 ## REST-API
 
